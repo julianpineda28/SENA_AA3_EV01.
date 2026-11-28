@@ -1,50 +1,51 @@
 package com.perfumeria.modelo;
 
-// Importa la clase que permite trabajar con fechas.
 import java.time.LocalDate;
 
-// Representa una formulación de perfume dentro del sistema.
+// Representa una formulación de perfume.
 public class Formula {
 
-    // Atributos que almacenan la información de la formulación.
-    private int id;
-    private String nombre;
-    private double cantidad;
-    private LocalDate fechaElaboracion;
-    private String responsable;
+    private int idFormula;
+    private String nombreFormula;
+    private String versionFormula;
+    private LocalDate fechaCreacion;
+    private String observaciones;
+    private int idPerfume;
 
-    // Constructor: permite crear una formulación con sus datos iniciales.
-    public Formula(int id, String nombre, double cantidad,
-                   LocalDate fechaElaboracion, String responsable) {
-        this.id = id;
-        this.nombre = nombre;
-        this.cantidad = cantidad;
-        this.fechaElaboracion = fechaElaboracion;
-        this.responsable = responsable;
+    // Constructor de la formulación.
+    public Formula(int idFormula, String nombreFormula,
+                   String versionFormula, LocalDate fechaCreacion,
+                   String observaciones, int idPerfume) {
+
+        this.idFormula = idFormula;
+        this.nombreFormula = nombreFormula;
+        this.versionFormula = versionFormula;
+        this.fechaCreacion = fechaCreacion;
+        this.observaciones = observaciones;
+        this.idPerfume = idPerfume;
     }
 
-    // Devuelve el identificador de la formulación.
-    public int getId() {
-        return id;
+    public int getIdFormula() {
+        return idFormula;
     }
 
-    // Devuelve el nombre del perfume.
-    public String getNombre() {
-        return nombre;
+    public String getNombreFormula() {
+        return nombreFormula;
     }
 
-    // Devuelve la cantidad registrada.
-    public double getCantidad() {
-        return cantidad;
+    public String getVersionFormula() {
+        return versionFormula;
     }
 
-    // Devuelve la fecha de elaboración.
-    public LocalDate getFechaElaboracion() {
-        return fechaElaboracion;
+    public LocalDate getFechaCreacion() {
+        return fechaCreacion;
     }
 
-    // Devuelve el nombre del responsable.
-    public String getResponsable() {
-        return responsable;
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public int getIdPerfume() {
+        return idPerfume;
     }
 }

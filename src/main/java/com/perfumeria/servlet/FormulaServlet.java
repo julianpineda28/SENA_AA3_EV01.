@@ -1,9 +1,8 @@
-
 package com.perfumeria.servlet;
 
 import com.perfumeria.modelo.Formula;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import com.perfumeria.modelo.DetalleFormula;
+import com.perfumeria.dao.FormulaDAO;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,79 +10,130 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// Registra la dirección que utilizará el formulario para enviar los datos.
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 @WebServlet("/registrar-formula")
 public class FormulaServlet extends HttpServlet {
 
-    // Procesa los datos enviados por el formulario mediante el método POST.
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, java.io.IOException {
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
 
-        // Recibe los datos enviados desde los campos del formulario HTML.
-        String nombre = request.getParameter("nombre");
-        String cantidadTexto = request.getParameter("cantidad");
-        String fechaTexto = request.getParameter("fechaElaboracion");
-        String responsable = request.getParameter("responsable");
-
-        // Convierte la cantidad recibida como texto a un número decimal.
-        
-double cantidad;
-LocalDate fechaElaboracion;
-
-try {
-    // Convierte el texto recibido en una cantidad decimal.
-    cantidad = Double.parseDouble(cantidadTexto);
-
-    // Convierte el texto recibido en una fecha.
-    fechaElaboracion = LocalDate.parse(fechaTexto);
-
-    // Comprueba que la cantidad sea un número positivo y finito.
-    if (!Double.isFinite(cantidad) || cantidad <= 0) {
-        response.sendError(
-            HttpServletResponse.SC_BAD_REQUEST,
-            "La cantidad debe ser un número mayor que cero."
-        );
-        return;
-    }
-
-} catch (NumberFormatException | java.time.format.DateTimeParseException e) {
-    // Informa que la cantidad o la fecha no tienen un formato válido.
-    response.sendError(
-        HttpServletResponse.SC_BAD_REQUEST,
-        "Verifique que la cantidad y la fecha sean válidas."
-    );
-    return;
-}
-        
-        // Crea el objeto que representa la formulación recibida.
-        // El identificador 1 es provisional; todavía no usamos una base de datos.
-        Formula formula = new Formula(
-                1, nombre, cantidad, fechaElaboracion, responsable
-        );
-
-        // Indica que la respuesta que recibirá el navegador será HTML y usará UTF-8.
+        request.setCharacterEncoding("UTF-8");
         response.setContentType("text/html;charset=UTF-8");
 
-        // Construye la página HTML que muestra el resultado del registro.
-        response.getWriter().println("<!DOCTYPE html>");
-        response.getWriter().println("<html lang='es'>");
-        response.getWriter().println("<head>");
-        response.getWriter().println("<meta charset='UTF-8'>");
-        response.getWriter().println("<title>Resultado del registro</title>");
-        response.getWriter().println("</head>");
-        response.getWriter().println("<body>");
+        try {
+            // Recibir los datos generales.
+            String nombre = request.getParameter("nombreFormula").trim();
+            String version = request.getParameter("versionFormula").trim();
+            String fechaTexto = request.getParameter("fechaCreacion");
+            String observaciones = request.getParameter("observaciones");
+            String perfumeTexto = request.getParameter("idPerfume");
 
-        // Presenta los datos de la formulación recibida.
-        response.getWriter().println("<h1>Formulación recibida correctamente</h1>");
-        response.getWriter().println("<p>Nombre del perfume: " + formula.getNombre() + "</p>");
-        response.getWriter().println("<p>Cantidad: " + formula.getCantidad() + "</p>");
-        response.getWriter().println("<p>Fecha de elaboración: " + formula.getFechaElaboracion() + "</p>");
-        response.getWriter().println("<p>Responsable: " + formula.getResponsable() + "</p>");
+            if (nombre.isEmpty() || version.isEmpty()
+                    || fechaTexto == null || fechaTexto.isEmpty()
+                    || perfumeTexto == null || perfumeTexto.isEmpty()) {
+                response.sendError(400, "Complete los datos obligatorios.");
+                return;
+            }
 
-        // Cierra el cuerpo y el documento HTML.
-        response.getWriter().println("</body>");
-        response.getWriter().println("</html>");
+            if (nombre.length() > 100 || version.length() > 20
+                    || (observaciones != null && observaciones.length() > 255)) {
+                response.sendError(400, "Se superó la longitud permitida.");
+                return;
+            }
+
+            LocalDate fecha = LocalDate.parse(fechaTexto);
+            int idPerfume = Integer.parseInt(perfumeTexto);
+
+            if (idPerfume <= 0) {
+                response.sendError(400, "Seleccione un perfume válido.");
+                return;
+            }
+
+            if (observaciones == null || observaciones.isBlank()) {
+                observaciones = null;
+            }
+
+            // Crear el objeto fórmula.
+            Formula formula = new Formula(
+                    0, nombre, version, fecha, observaciones, idPerfume
+            );
+
+            // Recibir los ingredientes seleccionados.
+            String[] insumos = request.getParameterValues("idInsumo");
+            String[] cantidades = request.getParameterValues(
+                    "cantidadIngrediente");
+
+            List<DetalleFormula> detalles = new ArrayList<>();
+
+            if (insumos != null && cantidades != null
+                    && insumos.length == cantidades.length) {
+
+                for (int i = 0; i < insumos.length; i++) {
+
+                    // Permitir que los espacios de ingredientes vacíos se ignoren.
+                    if (insumos[i].isBlank() && cantidades[i].isBlank()) {
+                        continue;
+                    }
+
+                    if (insumos[i].isBlank() || cantidades[i].isBlank()) {
+                        response.sendError(
+                                400, "Complete el ingrediente y su cantidad."
+                        );
+                        return;
+                    }
+
+                    int idInsumo = Integer.parseInt(insumos[i]);
+                    double cantidad = Double.parseDouble(cantidades[i]);
+
+                    if (idInsumo <= 0 || !Double.isFinite(cantidad)
+                            || cantidad <= 0) {
+                        response.sendError(
+                                400, "Verifique los ingredientes y sus cantidades."
+                        );
+                        return;
+                    }
+
+                    detalles.add(new DetalleFormula(
+                            0, 0, idInsumo, cantidad
+                    ));
+                }
+            }
+
+            if (detalles.isEmpty()) {
+                response.sendError(
+                        400, "Debe seleccionar al menos un ingrediente."
+                );
+                return;
+            }
+
+            // Guardar la fórmula y sus ingredientes en MySQL.
+            FormulaDAO dao = new FormulaDAO();
+
+            int idGenerado = dao.registrarFormula(formula, detalles);
+
+            response.getWriter().println("<h1>Fórmula registrada correctamente</h1>");
+            response.getWriter().println(
+                    "<p>Número de fórmula: " + idGenerado + "</p>"
+            );
+
+        } catch (NumberFormatException
+                | java.time.format.DateTimeParseException e) {
+
+            response.sendError(400, "Verifique los números y la fecha.");
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            response.sendError(
+                    500, "No fue posible registrar la fórmula."
+            );
+        }
     }
 }
-

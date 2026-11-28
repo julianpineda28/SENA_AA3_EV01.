@@ -1,35 +1,102 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <title>Registrar Fórmulacion</title>
-    </head>
-    <body>
-        <h1>Registro de formulaciones</h1>
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar fórmula</title>
+</head>
+<body>
 
-<p>Ingrese los datos de la formulación del perfume.</p>
+    <h1>Registro de fórmulas de perfumes</h1>
 
-<form action="registrar-formula" method="post">
+    <p>Ingrese los datos de la formulación.</p>
 
-    <label for="nombre">Nombre del perfume:</label>
-    <input type="text" id="nombre" name="nombre" required>
-    <br><br>
+    <form action="registrar-formula" method="post">
 
-    <label for="cantidad">Cantidad:</label>
-    <input type="number" id="cantidad" name="cantidad" min="0.01" step="any" required>
-    <br><br>
+        <h2>Datos generales</h2>
 
-    <label for="fechaElaboracion">Fecha de elaboración:</label>
-    <input type="date" id="fechaElaboracion" name="fechaElaboracion" required>
-    <br><br>
+        <label for="nombreFormula">Nombre de la fórmula:</label>
+        <input type="text" id="nombreFormula"
+               name="nombreFormula" maxlength="100" required>
+        <br><br>
 
-    <label for="responsable">Responsable:</label>
-    <input type="text" id="responsable" name="responsable" required>
-    <br><br>
+        <label for="versionFormula">Versión:</label>
+        <input type="text" id="versionFormula"
+               name="versionFormula" value="1.0"
+               maxlength="20" required>
+        <br><br>
 
-    <button type="submit">Registrar formulación</button>
+        <label for="fechaCreacion">Fecha de creación:</label>
+        <input type="date" id="fechaCreacion"
+               name="fechaCreacion" required>
+        <br><br>
 
-</form>
-    </body>
-        
-</html
+        <label for="idPerfume">Perfume:</label>
+        <select id="idPerfume" name="idPerfume" required>
+            <option value="">Seleccione un perfume</option>
+            <option value="1">Aura de Noche</option>
+            <option value="2">Brisa Cítrica</option>
+            <option value="3">Flor Silvestre</option>
+            <option value="4">Perfume de Prueba</option>
+        </select>
+        <br><br>
+
+        <label for="observaciones">Observaciones:</label>
+        <textarea id="observaciones" name="observaciones"
+                  maxlength="255"></textarea>
+        <br><br>
+
+        <h2>Ingredientes de la fórmula</h2>
+
+        <p>Seleccione los ingredientes y registre sus cantidades en ml.</p>
+
+        <label>Ingrediente 1:</label>
+        <select name="idInsumo">
+            <option value="">Seleccione un ingrediente</option>
+            <option value="1">Esencia de Sándalo</option>
+            <option value="2">Esencia de Vainilla</option>
+            <option value="3">Esencia de Limón</option>
+            <option value="4">Esencia de Jazmín</option>
+            <option value="5">Alcohol Etílico</option>
+            <option value="6">Esencia de Prueba</option>
+        </select>
+
+        <input type="number" name="cantidadIngrediente"
+               min="0.01" step="0.01" placeholder="Cantidad en ml">
+        <br><br>
+
+        <label>Ingrediente 2:</label>
+        <select name="idInsumo">
+            <option value="">Seleccione un ingrediente</option>
+            <option value="1">Esencia de Sándalo</option>
+            <option value="2">Esencia de Vainilla</option>
+            <option value="3">Esencia de Limón</option>
+            <option value="4">Esencia de Jazmín</option>
+            <option value="5">Alcohol Etílico</option>
+            <option value="6">Esencia de Prueba</option>
+        </select>
+
+        <input type="number" name="cantidadIngrediente"
+               min="0.01" step="0.01" placeholder="Cantidad en ml">
+        <br><br>
+
+        <label>Ingrediente 3:</label>
+        <select name="idInsumo">
+            <option value="">Seleccione un ingrediente</option>
+            <option value="1">Esencia de Sándalo</option>
+            <option value="2">Esencia de Vainilla</option>
+            <option value="3">Esencia de Limón</option>
+            <option value="4">Esencia de Jazmín</option>
+            <option value="5">Alcohol Etílico</option>
+            <option value="6">Esencia de Prueba</option>
+        </select>
+
+        <input type="number" name="cantidadIngrediente"
+               min="0.01" step="0.01" placeholder="Cantidad en ml">
+        <br><br>
+
+        <button type="submit">Registrar fórmula</button>
+
+    </form>
+
+</body>
+</html>
