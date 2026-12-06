@@ -1,8 +1,8 @@
+
 package com.perfumeria.conexion;
 
 import java.util.Properties;
 import java.sql.Connection;
-
 import java.sql.SQLException;
 
 public class Conexion {
@@ -10,20 +10,30 @@ public class Conexion {
     private static final String URL =
             "jdbc:mysql://localhost:3306/perfumeria_db";
 
-    private static final String USUARIO = "perfumeria_app";
+    private static final String USUARIO =
+            System.getenv("DB_USER");
 
-    private static final String CONTRASENA = "JulianPineda0828";
+    private static final String CONTRASENA =
+            System.getenv("DB_PASSWORD");
 
-  public static Connection conectar() throws SQLException {
+    public static Connection conectar() throws SQLException {
 
-    Properties propiedades = new Properties();
+        if (USUARIO == null || USUARIO.isBlank()
+                || CONTRASENA == null || CONTRASENA.isBlank()) {
 
-    propiedades.setProperty("user", USUARIO);
-    propiedades.setProperty("password", CONTRASENA);
+            throw new SQLException(
+                    "Faltan las variables de conexión a MySQL."
+            );
+        }
 
-    com.mysql.cj.jdbc.Driver driver =
-            new com.mysql.cj.jdbc.Driver();
+        Properties propiedades = new Properties();
 
-    return driver.connect(URL, propiedades);
-}
+        propiedades.setProperty("user", USUARIO);
+        propiedades.setProperty("password", CONTRASENA);
+
+        com.mysql.cj.jdbc.Driver driver =
+                new com.mysql.cj.jdbc.Driver();
+
+        return driver.connect(URL, propiedades);
+    }
 }

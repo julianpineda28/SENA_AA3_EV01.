@@ -3,3 +3,11 @@ target/
 .vscode/
 *.iml
 .env
+# Archivos de errores de Java
+hs_err_pid*.log
+replay_pid*.log
+
+# Archivos temporales de Office
+~$*.docx
+~$*.xlsx
+~$*.pptx
